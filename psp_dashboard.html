@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistem Pendaftaran Akademik | Politeknik Seberang Perai</title>
+<style>
+  :root {
+    --primary: #003580;
+    --secondary: #0056b3;
+    --accent: #c8a000;
+    --success: #198754;
+    --danger: #dc3545;
+    --warning: #ffc107;
+    --light: #f8f9fa;
+    --border: #dee2e6;
+    --text: #212529;
+    --muted: #6c757d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; background: #f0f4f8; color: var(--text); }
+
+  /* ===== LOGIN PAGE ===== */
+  #loginPage {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #003580 0%, #0056b3 50%, #1a7abf 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .login-box {
+    background: white; border-radius: 12px; padding: 40px;
+    width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    text-align: center;
+  }
+  .login-logo { margin-bottom: 20px; }
+  .login-logo-text { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+  .login-title { font-size: 20px; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+  .login-subtitle { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+  .login-box input {
+    width: 100%; padding: 12px 16px; border: 2px solid var(--border);
+    border-radius: 8px; font-size: 15px; text-align: center; letter-spacing: 2px;
+    text-transform: uppercase; margin-bottom: 16px; outline: none; transition: border 0.2s;
+  }
+  .login-box input:focus { border-color: var(--secondary); }
+  .login-btn {
+    width: 100%; padding: 12px; background: var(--primary); color: white;
+    border: none; border-radius: 8px; font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .login-btn:hover { background: var(--secondary); }
+  .login-error { color: var(--danger); font-size: 13px; margin-top: 10px; display: none; }
+  .login-footer { margin-top: 24px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 16px; }
+
+  /* ===== MAIN LAYOUT ===== */
+  #mainApp { display: none; }
+  .topbar {
+    background: var(--primary); color: white;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; height: 56px; position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .topbar-logo { font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+  .topbar-sub { font-size: 11px; opacity: 0.8; }
+  .topbar-right { display: flex; align-items: center; gap: 16px; }
+  .student-info { text-align: right; }
+  .student-info .name { font-weight: 600; font-size: 14px; }
+  .student-info .matric { font-size: 11px; opacity: 0.8; }
+  .logout-btn {
+    background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+    color: white; padding: 6px 14px; border-radius: 6px; cursor: pointer;
+    font-size: 12px; transition: background 0.2s;
+  }
+  .logout-btn:hover { background: rgba(255,255,255,0.25); }
+
+  .content-wrap { max-width: 1200px; margin: 0 auto; padding: 24px 16px; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .navbar {
+    background: white; border-radius: 10px; padding: 8px;
+    display: flex; gap: 4px; margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08); flex-wrap: wrap;
+  }
+  .nav-btn {
+    padding: 9px 18px; border: none; background: none; border-radius: 7px;
+    font-size: 13px; font-weight: 500; cursor: pointer; color: var(--muted);
+    transition: all 0.2s; white-space: nowrap;
+  }
+  .nav-btn:hover { background: #f0f4f8; color: var(--primary); }
+  .nav-btn.active { background: var(--primary); color: white; }
+
+  .card {
+    background: white; border-radius: 10px; padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07); margin-bottom: 20px;
+  }
+  .card-title {
+    font-size: 16px; font-weight: 700; color: var(--primary);
+    border-bottom: 2px solid var(--accent); padding-bottom: 10px; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .info-item { background: var(--light); border-radius: 8px; padding: 14px 16px; border-left: 4px solid var(--primary); }
+  .info-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .info-value { font-size: 15px; font-weight: 700; color: var(--primary); margin-top: 2px; }
+
+  .stat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .stat-card { background: white; border-radius: 10px; padding: 18px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.07); border-top: 4px solid var(--primary); }
+  .stat-num { font-size: 28px; font-weight: 800; color: var(--primary); }
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: var(--primary); color: white; padding: 10px 12px; text-align: left; }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8f9ff; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-success { background: #d1f7c4; color: #1a7a2e; }
+  .badge-info { background: #cfe2ff; color: #084298; }
+  .badge-warning { background: #fff3cd; color: #856404; }
+  .badge-danger { background: #f8d7da; color: #842029; }
+
+  /* ===== SCHEDULE TABLE ===== */
+  .schedule-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .schedule-table th { background: var(--primary); color: white; padding: 7px 4px; text-align: center; border: 1px solid #0040a0; font-size: 11px; }
+  .schedule-table td { padding: 4px; border: 1px solid var(--border); text-align: center; vertical-align: middle; min-height: 50px; }
+  .sched-slot { border-radius: 4px; padding: 4px 5px; font-size: 10px; font-weight: 700; line-height: 1.4; }
+  .rehat-bg { background: #ffeeba !important; color: #856404 !important; font-weight: 700; }
+
+  /* ===== FORMS ===== */
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 5px; }
+  .form-group input, .form-group select {
+    width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 6px;
+    font-size: 13px; outline: none; transition: border 0.2s; background: white;
+  }
+  .form-group input:focus { border-color: var(--secondary); }
+  .form-group input[readonly] { background: #f5f5f5; color: var(--muted); }
+
+  /* ===== BORANG ===== */
+  .borang-wrapper { background: white; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .borang-header {
+    background: var(--primary); color: white; padding: 16px 24px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .borang-logo-circle {
+    width: 60px; height: 60px; background: white; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .borang-logo-circle svg { width: 42px; height: 42px; }
+  .borang-header-text h2 { font-size: 15px; font-weight: 800; }
+  .borang-header-text p { font-size: 10.5px; opacity: 0.85; margin-top: 2px; }
+  .borang-title-bar {
+    background: var(--accent); color: var(--primary); text-align: center;
+    padding: 9px; font-size: 14px; font-weight: 800; letter-spacing: 1px;
+  }
+  .borang-no { text-align: right; font-size: 11px; color: var(--muted); padding: 6px 20px; }
+  .borang-body { padding: 16px 24px; }
+  .borang-section-title {
+    background: var(--primary); color: white; padding: 5px 12px;
+    font-size: 12px; font-weight: 700; margin: 14px 0 8px; border-radius: 4px;
+  }
+  .field-row { display: grid; grid-template-columns: 160px 12px 1fr; gap: 0; margin-bottom: 7px; align-items: center; }
+  .field-label { font-size: 12px; font-weight: 600; }
+  .field-value { border-bottom: 1px solid #555; padding-bottom: 2px; font-size: 13px; min-height: 20px; }
+
+  .kursus-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 11.5px; }
+  .kursus-table th { background: var(--primary); color: white; padding: 7px 8px; text-align: center; border: 1px solid #004; }
+  .kursus-table td { padding: 6px 8px; border: 1px solid #bbb; text-align: center; }
+  .kursus-table tr:nth-child(even) td { background: #f9f9f9; }
+
+  .sign-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 30px; margin-top: 28px; }
+  .sign-box { text-align: center; }
+  .sign-line { border-top: 1px solid #333; padding-top: 6px; font-size: 11px; color: var(--muted); }
+
+  .btn { padding: 9px 20px; border: none; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--secondary); }
+  .btn-warning { background: var(--warning); color: #333; }
+  .btn-warning:hover { background: #e0a800; }
+  .btn-danger { background: var(--danger); color: white; }
+  .btn-danger:hover { background: #bb2d3b; }
+  .btn-secondary { background: #6c757d; color: white; }
+  .btn-secondary:hover { background: #5c636a; }
+
+  .action-bar { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
+  .alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 13px; }
+  .alert-info { background: #cff4fc; border: 1px solid #9eeaf9; color: #055160; }
+  .alert-success { background: #d1e7dd; border: 1px solid #a3cfbb; color: #0a3622; }
+  .alert-warning { background: #fff3cd; border: 1px solid #ffda6a; color: #664d03; }
+
+  @media print {
+    body { background: white !important; }
+    .topbar, .navbar, .action-bar, .no-print, #loginPage { display: none !important; }
+    .borang-wrapper { border: none; box-shadow: none; }
+    .content-wrap { padding: 0; max-width: 100%; }
+    .page { display: block !important; }
+    .page:not(.print-target) { display: none !important; }
+  }
+
+  /* TIMETABLE COLORS — 1 per kursus */
+  .c1 { background: #bbdefb; color: #0d47a1; }
+  .c2 { background: #c8e6c9; color: #1b5e20; }
+  .c3 { background: #fff9c4; color: #7a5500; }
+  .c4 { background: #f8bbd0; color: #880e4f; }
+  .c5 { background: #e1bee7; color: #4a148c; }
+  .c6 { background: #ffe0b2; color: #bf360c; }
+  .c7 { background: #b2dfdb; color: #004d40; }
+  .c8 { background: #dcedc8; color: #33691e; }
+
+  .semester-badge { display: inline-block; background: var(--primary); color: white; padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; margin-left: 8px; }
+  .penyelaras-bar { background: #f0f4ff; border: 1px solid #c5d3f0; border-radius: 6px; padding: 8px 14px; font-size: 12px; color: var(--primary); margin-bottom: 16px; }
+</style>
+</head>
+<body>
+
+<!-- ==================== LOGIN PAGE ==================== -->
+<div id="loginPage">
+  <div class="login-box">
+    <div class="login-logo">
+      <svg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="40" cy="40" r="38" fill="#003580" stroke="#c8a000" stroke-width="3"/>
+        <text x="40" y="28" text-anchor="middle" fill="#c8a000" font-size="10" font-weight="bold" font-family="Arial">POLITEKNIK</text>
+        <text x="40" y="40" text-anchor="middle" fill="white" font-size="8" font-family="Arial">SEBERANG PERAI</text>
+        <rect x="18" y="46" width="44" height="2" fill="#c8a000"/>
+        <text x="40" y="58" text-anchor="middle" fill="#c8a000" font-size="14" font-weight="bold" font-family="Arial">PSP</text>
+      </svg>
+      <div class="login-logo-text">KEMENTERIAN PENDIDIKAN TINGGI MALAYSIA</div>
+    </div>
+    <div class="login-title">Politeknik Seberang Perai</div>
+    <div class="login-subtitle">Sistem Pendaftaran Akademik<br>Jabatan Perdagangan</div>
+    <input type="text" id="matricInput" placeholder="Masukkan No. Matrik" maxlength="14"
+      onkeydown="if(event.key==='Enter') doLogin()" autocomplete="off" />
+    <button class="login-btn" onclick="doLogin()">LOG MASUK</button>
+    <div class="login-error" id="loginError">❌ No. Matrik tidak wujud. Sila semak semula.</div>
+    <div class="login-footer">
+      Politeknik Seberang Perai, 13500 Permatang Pauh, Pulau Pinang<br>
+      Tel: 04-537 8000 | <strong>Urusan Akademik Jabatan Perdagangan</strong>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MAIN APP ==================== -->
+<div id="mainApp">
+  <div class="topbar">
+    <div class="topbar-left">
+      <svg width="36" height="36" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="40" cy="40" r="38" fill="rgba(255,255,255,0.15)" stroke="#c8a000" stroke-width="2"/>
+        <text x="40" y="45" text-anchor="middle" fill="#c8a000" font-size="20" font-weight="bold" font-family="Arial">PSP</text>
+      </svg>
+      <div>
+        <div class="topbar-logo">POLITEKNIK SEBERANG PERAI</div>
+        <div class="topbar-sub">Sistem Pendaftaran Akademik | Jabatan Perdagangan</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="student-info">
+        <div class="name" id="topName">-</div>
+        <div class="matric" id="topMatric">-</div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">↩ Log Keluar</button>
+    </div>
+  </div>
+
+  <div class="content-wrap">
+    <div class="navbar">
+      <button class="nav-btn active" onclick="showPage('dashboard')">🏠 Utama</button>
+      <button class="nav-btn" onclick="showPage('daftarKursus')">📝 Daftar Kursus</button>
+      <button class="nav-btn" onclick="showPage('repeatDrop')">🔄 Ulang / Gugur Kursus</button>
+      <button class="nav-btn" onclick="showPage('pm01')">📄 Borang PM01</button>
+      <button class="nav-btn" onclick="showPage('pm02')">📄 Borang PM02</button>
+      <button class="nav-btn" onclick="showPage('pm03')">📄 Borang PM03</button>
+      <button class="nav-btn" onclick="showPage('jadual')">🗓️ Jadual Waktu</button>
+    </div>
+
+    <!-- ======= DASHBOARD ======= -->
+    <div id="page-dashboard" class="page active">
+      <div class="stat-cards">
+        <div class="stat-card">
+          <div class="stat-num" id="statKredit">17</div>
+          <div class="stat-label">Kredit Didaftar</div>
+        </div>
+        <div class="stat-card" style="border-top-color:#198754;">
+          <div class="stat-num" style="color:#198754;" id="statKursus">7</div>
+          <div class="stat-label">Kursus Aktif</div>
+        </div>
+        <div class="stat-card" style="border-top-color:#c8a000;">
+          <div class="stat-num" style="color:#c8a000; font-size:20px;">2026/2027</div>
+          <div class="stat-label">Sesi Akademik</div>
+        </div>
+        <div class="stat-card" style="border-top-color:#dc3545;">
+          <div class="stat-num" style="color:#dc3545;" id="statSemester">Sem 2</div>
+          <div class="stat-label">Semester Semasa</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">👤 Maklumat Pelajar</div>
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label">No. Matrik</div>
+            <div class="info-value" id="infoMatric">-</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Nama Penuh</div>
+            <div class="info-value" id="infoNama">-</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Program</div>
+            <div class="info-value" id="infoProgram">-</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Kelas</div>
+            <div class="info-value" id="infoKumpulan">-</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Jabatan</div>
+            <div class="info-value">Perdagangan</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Status</div>
+            <div class="info-value"><span class="badge badge-success">Aktif</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📚 Kursus Didaftar — Semester 2, Sesi 2026/2027</div>
+        <table>
+          <thead>
+            <tr><th>Bil</th><th>Kod Kursus</th><th>Nama Kursus</th><th>Kredit</th><th>Pensyarah</th><th>Status</th></tr>
+          </thead>
+          <tbody id="kursusTable"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📢 Notis Penting</div>
+        <div class="alert alert-warning">
+          ⚠️ <strong>Tarikh Akhir Pendaftaran Kursus:</strong> 15 Januari 2027. Pastikan semua kursus telah didaftarkan.
+        </div>
+        <div class="alert alert-info">
+          📌 <strong>Tarikh Akhir Gugur Kursus (Drop):</strong> 31 Januari 2027. Borang PM03 perlu diserahkan ke Pejabat Akademik.
+        </div>
+        <div class="alert alert-success">
+          ✅ <strong>Status Pendaftaran:</strong> Lengkap. Semua 7 kursus telah berjaya didaftarkan. Jumlah kredit: 17.0
+        </div>
+        <div style="font-size:12px; color:var(--muted); margin-top:8px;">
+          Penyelaras: <strong>Mariati binti Baharun</strong> &nbsp;|&nbsp; Disahkan oleh: <strong>Dr. Mohd Burhan bin Yusof</strong> &nbsp;|&nbsp; Tarikh Kuatkuasa: 23 November 2026
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= DAFTAR KURSUS ======= -->
+    <div id="page-daftarKursus" class="page">
+      <div class="card">
+        <div class="card-title">📝 Pendaftaran Kursus Baharu</div>
+        <div class="alert alert-info">
+          📌 Kursus untuk Semester 2, Sesi 2026/2027. Jumlah kredit: <strong>17.0 kredit</strong>.
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>No. Matrik</label>
+            <input type="text" id="daftarMatric" readonly />
+          </div>
+          <div class="form-group">
+            <label>Nama Pelajar</label>
+            <input type="text" id="daftarNama" readonly />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Program</label>
+            <input type="text" id="daftarProgram" readonly />
+          </div>
+          <div class="form-group">
+            <label>Semester / Sesi</label>
+            <input type="text" value="Semester 2, Sesi 2026/2027" readonly />
+          </div>
+        </div>
+
+        <div class="borang-section-title">SENARAI KURSUS WAJIB — SEMESTER 2, SESI 2026/2027</div>
+        <table>
+          <thead>
+            <tr><th>Pilih</th><th>Kod</th><th>Nama Kursus</th><th>Kredit</th><th>Pensyarah</th><th>Bilik</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><input type="checkbox" checked disabled></td><td>DPB10033</td><td>BUSINESS ACCOUNTING</td><td>3.0</td><td>Pn. Emy Rozana binti Mohammad</td><td>BKL / BKP22</td></tr>
+            <tr><td><input type="checkbox" checked disabled></td><td>DPB10053</td><td>MICROECONOMICS</td><td>3.0</td><td>Pn. Latifah binti Samsuddin / Dr. Burhan</td><td>BKP3 / BKP2</td></tr>
+            <tr><td><input type="checkbox" checked disabled></td><td>DPD10033</td><td>FIQH MUALAMAT</td><td>3.0</td><td>Ust. Mohammad Najwa bin Mohamed Hasbullah</td><td>BPK18 / BKP6</td></tr>
+            <tr><td><input type="checkbox" checked disabled></td><td>DPD10053</td><td>ISLAMIC THEOLOGY</td><td>3.0</td><td>Ust. Mohd Zohdi bin Said</td><td>BKM13 / BKP18</td></tr>
+            <tr><td><input type="checkbox" checked disabled></td><td>DUE30182</td><td>PROFESSIONAL WORKPLACE ENGLISH</td><td>2.0</td><td>Mr. Nara / Mr. Joehari</td><td>LAB3</td></tr>
+            <tr><td><input type="checkbox" checked disabled></td><td>MPU21082</td><td>PERLEMBAGAAN DAN MASYARAKAT BERINTEGRITI</td><td>2.0</td><td>En. Noorhisham</td><td>B_SEMINAR</td></tr>
+            <tr><td><input type="checkbox" checked disabled></td><td>MPU24411</td><td>RELASIS 1 (SUKAN/KELAB/UNIT BERUNIFORM)</td><td>1.0</td><td>Pensy. Ko K</td><td>B-K</td></tr>
+            <tr><td><input type="checkbox" checked disabled></td><td>PA</td><td>PENASIHATAN AKADEMIK</td><td>0.0</td><td>Pn. Hasanah</td><td>BKP</td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:16px; display:flex; gap:12px; justify-content:flex-end; align-items:center;">
+          <span style="font-weight:700; color:var(--primary); font-size:15px;">Jumlah Kredit: 17.0</span>
+          <button class="btn btn-primary" onclick="alert('Pendaftaran berjaya disimpan! Sila cetak Borang PM01.')">💾 Simpan Pendaftaran</button>
+          <button class="btn btn-secondary" onclick="showPage('pm01')">🖨️ Jana Borang PM01</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= REPEAT / DROP ======= -->
+    <div id="page-repeatDrop" class="page">
+      <div class="card">
+        <div class="card-title">🔄 Ulang (Repeat) / Gugur (Drop) Kursus</div>
+        <div class="alert alert-warning">
+          ⚠️ Semua permohonan ulang atau gugur kursus perlu mendapat kelulusan Penasihat Akademik dan Ketua Jabatan.
+        </div>
+        <div style="display:flex; gap:12px; margin-bottom:20px;">
+          <button class="btn btn-warning" onclick="switchRepeatDrop('repeat')">🔁 Ulang (Repeat)</button>
+          <button class="btn btn-danger" onclick="switchRepeatDrop('drop')">❌ Gugur (Drop)</button>
+        </div>
+
+        <div id="repeatSection">
+          <div class="borang-section-title">PERMOHONAN ULANG KURSUS (REPEAT)</div>
+          <div class="alert alert-info">Kursus yang layak diulang adalah kursus yang telah diambil tetapi gagal (Gred E / F).</div>
+          <table>
+            <thead>
+              <tr><th>Pilih</th><th>Kod</th><th>Nama Kursus</th><th>Kredit</th><th>Gred Lama</th><th>Alasan</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><input type="checkbox" id="rep1"></td>
+                <td>DPB10033</td><td>BUSINESS ACCOUNTING</td><td>3.0</td>
+                <td><span class="badge badge-danger">E</span></td>
+                <td><select style="font-size:12px;padding:4px;border-radius:4px;border:1px solid #ccc;">
+                  <option>Tidak hadir peperiksaan</option><option>Kurang memahami subjek</option>
+                  <option>Masalah kesihatan</option><option>Lain-lain</option>
+                </select></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" id="rep2"></td>
+                <td>DPD10033</td><td>FIQH MUALAMAT</td><td>3.0</td>
+                <td><span class="badge badge-danger">F</span></td>
+                <td><select style="font-size:12px;padding:4px;border-radius:4px;border:1px solid #ccc;">
+                  <option>Tidak hadir peperiksaan</option><option>Kurang memahami subjek</option>
+                  <option>Masalah kesihatan</option><option>Lain-lain</option>
+                </select></td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="margin-top:16px; display:flex; gap:12px; justify-content:flex-end;">
+            <button class="btn btn-warning" onclick="alert('Permohonan ulang disimpan! Sila cetak Borang PM02.')">💾 Hantar Permohonan</button>
+            <button class="btn btn-secondary" onclick="showPage('pm02')">🖨️ Jana Borang PM02</button>
+          </div>
+        </div>
+
+        <div id="dropSection" style="display:none;">
+          <div class="borang-section-title">PERMOHONAN GUGUR KURSUS (DROP)</div>
+          <div class="alert alert-warning">⚠️ Tarikh akhir gugur kursus: <strong>31 Januari 2027</strong>.</div>
+          <table>
+            <thead>
+              <tr><th>Pilih</th><th>Kod</th><th>Nama Kursus</th><th>Kredit</th><th>Sebab Gugur</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><input type="checkbox" id="drop1"></td>
+                <td>DUE30182</td><td>PROFESSIONAL WORKPLACE ENGLISH</td><td>2.0</td>
+                <td><select style="font-size:12px;padding:4px;border-radius:4px;border:1px solid #ccc;">
+                  <option>Beban kredit terlalu banyak</option><option>Masalah kesihatan</option>
+                  <option>Pertindihan jadual</option><option>Lain-lain</option>
+                </select></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" id="drop2"></td>
+                <td>MPU21082</td><td>PERLEMBAGAAN DAN MASYARAKAT BERINTEGRITI</td><td>2.0</td>
+                <td><select style="font-size:12px;padding:4px;border-radius:4px;border:1px solid #ccc;">
+                  <option>Beban kredit terlalu banyak</option><option>Masalah kesihatan</option>
+                  <option>Pertindihan jadual</option><option>Lain-lain</option>
+                </select></td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="margin-top:16px; display:flex; gap:12px; justify-content:flex-end;">
+            <button class="btn btn-danger" onclick="alert('Permohonan gugur disimpan! Sila cetak Borang PM03.')">💾 Hantar Permohonan</button>
+            <button class="btn btn-secondary" onclick="showPage('pm03')">🖨️ Jana Borang PM03</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= BORANG PM01 — PERMOHONAN KURANG 12 / LEBIH 18 JAM KREDIT ======= -->
+    <div id="page-pm01" class="page">
+      <div class="action-bar no-print">
+        <button class="btn btn-primary" onclick="downloadBorang('pm01')">⬇️ Muat Turun PM01</button>
+        <button class="btn btn-secondary" onclick="printBorang('pm01')">🖨️ Cetak Borang PM01</button>
+        <span style="color:var(--muted); font-size:12px;">* Borang Permohonan Mengambil Kurang 12 / Lebih 18 Jam Kredit</span>
+      </div>
+      <div class="borang-wrapper" id="borang-pm01">
+        <div class="borang-header">
+          <div class="borang-logo-circle">
+            <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="40" cy="40" r="38" fill="#003580"/>
+              <text x="40" y="45" text-anchor="middle" fill="#c8a000" font-size="18" font-weight="bold" font-family="Arial">PSP</text>
+            </svg>
+          </div>
+          <div class="borang-header-text">
+            <h2>POLITEKNIK SEBERANG PERAI</h2>
+            <p>Jalan Permatang Pauh, 13500 Permatang Pauh, Pulau Pinang</p>
+            <p>Tel: 04-537 8000 | Faks: 04-537 8100 | www.psp.edu.my</p>
+            <p>Jabatan Perdagangan | Unit Hal Ehwal Akademik</p>
+          </div>
+        </div>
+        <div class="borang-title-bar">BORANG PM01 — PERMOHONAN MENGAMBIL KURANG DARI 12 ATAU MELEBIHI 18 JAM KREDIT</div>
+        <div class="borang-no">No. Borang: PM01-<span id="pm01ref"></span> &nbsp;|&nbsp; Tarikh: <span id="pm01date"></span></div>
+        <div class="borang-body">
+          <div class="alert alert-warning" style="font-size:12px; margin-bottom:12px;">
+            ⚠️ <strong>PERINGATAN:</strong> Pelajar hanya dibenarkan mendaftar antara <strong>12 hingga 18 jam kredit</strong> bagi setiap semester. Sebarang pengecualian memerlukan kelulusan Ketua Jabatan.
+          </div>
+          <div class="borang-section-title">BAHAGIAN A: MAKLUMAT PELAJAR</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+            <div>
+              <div class="field-row"><span class="field-label">No. Matrik</span><span>:</span><span class="field-value" id="pm01matric"></span></div>
+              <div class="field-row"><span class="field-label">Nama Penuh</span><span>:</span><span class="field-value" id="pm01nama"></span></div>
+              <div class="field-row"><span class="field-label">No. K/P</span><span>:</span><span class="field-value">___________________</span></div>
+              <div class="field-row"><span class="field-label">Program</span><span>:</span><span class="field-value" id="pm01program"></span></div>
+            </div>
+            <div>
+              <div class="field-row"><span class="field-label">Kelas</span><span>:</span><span class="field-value" id="pm01kumpulan"></span></div>
+              <div class="field-row"><span class="field-label">Semester</span><span>:</span><span class="field-value">Semester 2</span></div>
+              <div class="field-row"><span class="field-label">Sesi</span><span>:</span><span class="field-value">2026/2027</span></div>
+              <div class="field-row"><span class="field-label">Jabatan</span><span>:</span><span class="field-value">Perdagangan</span></div>
+            </div>
+          </div>
+
+          <div class="borang-section-title">BAHAGIAN B: BUTIRAN PERMOHONAN KREDIT KHAS</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:12px;">
+            <div>
+              <div class="field-row"><span class="field-label">Jumlah Kredit Semasa</span><span>:</span><span class="field-value" id="pm01kreditsemasa">17.0 kredit</span></div>
+              <div class="field-row"><span class="field-label">Kredit Dipohon</span><span>:</span><span class="field-value">___________ kredit</span></div>
+              <div class="field-row"><span class="field-label">Jenis Permohonan</span><span>:</span>
+                <span class="field-value">
+                  ☐ Kurang dari 12 kredit &nbsp;&nbsp; ☐ Melebihi 18 kredit
+                </span>
+              </div>
+            </div>
+            <div>
+              <div class="field-row"><span class="field-label">CGPA Semasa</span><span>:</span><span class="field-value">___________</span></div>
+              <div class="field-row"><span class="field-label">Semester ke-</span><span>:</span><span class="field-value">2</span></div>
+              <div class="field-row"><span class="field-label">Alasan Permohonan</span><span>:</span><span class="field-value">___________________</span></div>
+            </div>
+          </div>
+          <div style="margin-bottom:12px;">
+            <div class="field-label" style="margin-bottom:4px;">Huraian Alasan Lanjut:</div>
+            <div style="border:1px solid #bbb; border-radius:4px; padding:8px; min-height:60px; font-size:12px; color:#aaa;">
+              (Pelajar menulis alasan di sini sebelum mencetak / menghantar)
+            </div>
+          </div>
+
+          <div class="borang-section-title">BAHAGIAN C: SENARAI KURSUS DIDAFTAR</div>
+          <table class="kursus-table">
+            <thead>
+              <tr><th>Bil</th><th>Kod Kursus</th><th>Nama Kursus</th><th>Kredit</th><th>Pensyarah</th><th>Bilik</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>DPB10033</td><td style="text-align:left;">BUSINESS ACCOUNTING</td><td>3.0</td><td style="text-align:left;">Pn. Emy Rozana binti Mohammad</td><td>BKL/BKP22</td></tr>
+              <tr><td>2</td><td>DPB10053</td><td style="text-align:left;">MICROECONOMICS</td><td>3.0</td><td style="text-align:left;">Pn. Latifah binti Samsuddin / Dr. Burhan</td><td>BKP3/BKP2</td></tr>
+              <tr><td>3</td><td>DPD10033</td><td style="text-align:left;">FIQH MUALAMAT</td><td>3.0</td><td style="text-align:left;">Ust. Mohammad Najwa bin Mohamed Hasbullah</td><td>BPK18/BKP6</td></tr>
+              <tr><td>4</td><td>DPD10053</td><td style="text-align:left;">ISLAMIC THEOLOGY</td><td>3.0</td><td style="text-align:left;">Ust. Mohd Zohdi bin Said</td><td>BKM13/BKP18</td></tr>
+              <tr><td>5</td><td>DUE30182</td><td style="text-align:left;">PROFESSIONAL WORKPLACE ENGLISH</td><td>2.0</td><td style="text-align:left;">Mr. Nara / Mr. Joehari</td><td>LAB3</td></tr>
+              <tr><td>6</td><td>MPU21082</td><td style="text-align:left;">PERLEMBAGAAN DAN MASYARAKAT BERINTEGRITI</td><td>2.0</td><td style="text-align:left;">En. Noorhisham</td><td>B_SEMINAR</td></tr>
+              <tr><td>7</td><td>MPU24411</td><td style="text-align:left;">RELASIS 1 (SUKAN/KELAB/UNIT BERUNIFORM)</td><td>1.0</td><td style="text-align:left;">Pensy. Ko K</td><td>B-K</td></tr>
+              <tr><td>8</td><td>PA</td><td style="text-align:left;">PENASIHATAN AKADEMIK</td><td>0.0</td><td style="text-align:left;">Pn. Hasanah</td><td>BKP</td></tr>
+              <tr style="font-weight:700; background:#fff3cd;">
+                <td colspan="3" style="text-align:right;">JUMLAH KREDIT SEMASA</td>
+                <td colspan="3" style="text-align:left;">17.0 Kredit</td>
+              </tr>
+              <tr style="font-weight:700; background:#e8f4fd;">
+                <td colspan="3" style="text-align:right;">JUMLAH KREDIT DIPOHON</td>
+                <td colspan="3" style="text-align:left; border-bottom:2px solid #003580;">___________ Kredit</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="borang-section-title">BAHAGIAN D: JADUAL WAKTU KELAS — SESI 2 2026/2027 (KELAS DIF1A)</div>
+          <div style="overflow-x:auto;">
+          <table class="schedule-table" style="font-size:10px;">
+            <thead>
+              <tr>
+                <th style="width:70px;">HARI</th>
+                <th>8:00–9:00</th><th>9:00–10:00</th><th>10:00–11:00</th>
+                <th>11:00–12:00</th><th>12:00–1:00</th><th>1:00–2:00</th>
+                <th>2:00–3:00</th><th>3:00–4:00</th><th>4:00–5:00</th><th>5:00–6:00</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-weight:700; background:#e8f0fe;">ISNIN</td>
+                <td></td><td></td><td></td>
+                <td><div class="sched-slot c4">DPD10053(L)<br>UST ZOHDI<br>BKM13</div></td>
+                <td><div class="sched-slot c4">DPD10053(P)<br>UST ZOHDI<br>BKM13</div></td>
+                <td></td>
+                <td><div class="sched-slot c2">DPB10053(L)<br>PN LATIFAH/DR BURHAN<br>BKP3</div></td>
+                <td><div class="sched-slot c2">DPB10053(L)<br>PN LATIFAH/DR BURHAN<br>BKP3</div></td>
+                <td></td><td></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; background:#e8f0fe;">SELASA</td>
+                <td><div class="sched-slot c5">MPU21082(L)<br>EN NOORHISHAM<br>B_SEMINAR</div></td>
+                <td><div class="sched-slot c5">MPU21082(TU)<br>EN NOORHISHAM<br>B_SEMINAR</div></td>
+                <td><div class="sched-slot c5">MPU21082(TU)<br>EN NOORHISHAM<br>B_SEMINAR</div></td>
+                <td><div class="sched-slot c3">DPD10033(L)<br>UST NAJWA<br>BPK18</div></td>
+                <td><div class="sched-slot c3">DPD10033(L)<br>UST NAJWA<br>BPK18</div></td>
+                <td></td><td></td>
+                <td><div class="sched-slot c1">DPB10033(L)<br>PN EMY<br>BKL</div></td>
+                <td><div class="sched-slot c1">DPB10033(L)<br>PN EMY<br>BKL</div></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; background:#e8f0fe;">RABU</td>
+                <td><div class="sched-slot c4">DPD10053(L)<br>UST ZOHDI<br>BKP18</div></td>
+                <td><div class="sched-slot c4">DPD10053(P)<br>UST ZOHDI<br>BKP18</div></td>
+                <td><div class="sched-slot c6">DUE30182(L)<br>MR NARA/MR JOEHARI<br>LAB3</div></td>
+                <td><div class="sched-slot c6">DUE30182(TU)<br>MR NARA/MR JOEHARI<br>LAB3</div></td>
+                <td><div class="sched-slot c6">DUE30182(TU)<br>MR NARA/MR JOEHARI<br>LAB3</div></td>
+                <td><div class="sched-slot c8">PA(L)<br>PN HASANAH<br>BKP</div></td>
+                <td></td><td></td><td></td><td></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; background:#e8f0fe;">KHAMIS</td>
+                <td><div class="sched-slot c2">DPB10053(P)<br>PN LATIFAH/DR BURHAN<br>BKP2</div></td>
+                <td><div class="sched-slot c2">DPB10053(P)<br>DR BURHAN/PN LATIFAH<br>BKP2</div></td>
+                <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; background:#e8f0fe;">JUMAAT</td>
+                <td><div class="sched-slot c3">DPD10033(P)<br>UST NAJWA<br>BKP6</div></td>
+                <td><div class="sched-slot c3">DPD10033(P)<br>UST NAJWA<br>BKP6</div></td>
+                <td><div class="sched-slot c1">DPB10033(TU)<br>PN EMY<br>BKP22</div></td>
+                <td><div class="sched-slot c1">DPB10033(TU)<br>PN EMY<br>BKP22</div></td>
+                <td></td><td></td>
+                <td><div class="sched-slot c7" style="font-size:9px;">MPU24411(P)<br>PENSY.KO K<br>B-K<br>(2:45–3:45)</div></td>
+                <td><div class="sched-slot c7" style="font-size:9px;">MPU24411(P)<br>PENSY.KO K<br>B-K<br>(3:45–4:45)</div></td>
+                <td></td><td></td>
+              </tr>
+            </tbody>
+          </table>
+          </div>
+          <div style="font-size:10px; color:var(--muted); margin-top:4px;">L = Kuliah &nbsp;|&nbsp; P = Praktikal &nbsp;|&nbsp; TU = Tutorial &nbsp;|&nbsp; Tarikh Kuatkuasa: 23 November 2026</div>
+
+          <div class="borang-section-title">BAHAGIAN E: PENGESAHAN DAN KELULUSAN</div>
+          <div class="sign-row">
+            <div class="sign-box">
+              <div style="height:50px;"></div>
+              <div class="sign-line">
+                <div style="font-weight:700;" id="pm01signNama"></div>
+                <div>Tandatangan Pelajar</div>
+                <div>Tarikh: ___________________</div>
+              </div>
+            </div>
+            <div class="sign-box">
+              <div style="height:50px;"></div>
+              <div class="sign-line">
+                <div style="font-weight:700;">PENASIHAT AKADEMIK</div>
+                <div>☐ Sokong &nbsp; ☐ Tidak Sokong</div>
+                <div>Tarikh: ___________________</div>
+              </div>
+            </div>
+            <div class="sign-box">
+              <div style="height:50px;"></div>
+              <div class="sign-line">
+                <div style="font-weight:700;">KETUA JABATAN PERDAGANGAN</div>
+                <div>☐ Lulus &nbsp; ☐ Tidak Lulus</div>
+                <div>Tarikh: ___________________</div>
+              </div>
+            </div>
+          </div>
+          <div style="font-size:11px; color:var(--muted); margin-top:14px; border-top:1px solid var(--border); padding-top:8px;">
+            <strong>ARAHAN:</strong> Borang ini hendaklah diserahkan ke Pejabat Akademik Jabatan Perdagangan <strong>sebelum tarikh tutup pendaftaran.</strong> Keputusan Ketua Jabatan adalah muktamad.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= BORANG PM02 — PENDAFTARAN PENASIHAT KURSUS ======= -->
+    <div id="page-pm02" class="page">
+      <div class="action-bar no-print">
+        <button class="btn btn-warning" onclick="downloadBorang('pm02')">⬇️ Muat Turun PM02</button>
+        <button class="btn btn-secondary" onclick="printBorang('pm02')">🖨️ Cetak Borang PM02</button>
+        <span style="color:var(--muted); font-size:12px;">* Borang Pendaftaran Penasihat Kursus</span>
+      </div>
+      <div class="borang-wrapper" id="borang-pm02">
+        <div class="borang-header" style="background:#1b5e20;">
+          <div class="borang-logo-circle">
+            <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="40" cy="40" r="38" fill="#003580"/>
+              <text x="40" y="45" text-anchor="middle" fill="#c8a000" font-size="18" font-weight="bold" font-family="Arial">PSP</text>
+            </svg>
+          </div>
+          <div class="borang-header-text">
+            <h2>POLITEKNIK SEBERANG PERAI</h2>
+            <p>Jalan Permatang Pauh, 13500 Permatang Pauh, Pulau Pinang</p>
+            <p>Tel: 04-537 8000 | Faks: 04-537 8100 | www.psp.edu.my</p>
+            <p>Jabatan Perdagangan | Unit Hal Ehwal Akademik</p>
+          </div>
+        </div>
+        <div class="borang-title-bar" style="background:#2e7d32; color:white;">BORANG PM02 — PENDAFTARAN PENASIHAT KURSUS</div>
+        <div class="borang-no">No. Borang: PM02-<span id="pm02ref"></span> &nbsp;|&nbsp; Tarikh: <span id="pm02date"></span></div>
+        <div class="borang-body">
+          <div class="borang-section-title">BAHAGIAN A: MAKLUMAT PELAJAR</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+            <div>
+              <div class="field-row"><span class="field-label">No. Matrik</span><span>:</span><span class="field-value" id="pm02matric"></span></div>
+              <div class="field-row"><span class="field-label">Nama Penuh</span><span>:</span><span class="field-value" id="pm02nama"></span></div>
+              <div class="field-row"><span class="field-label">No. K/P</span><span>:</span><span class="field-value">___________________</span></div>
+              <div class="field-row"><span class="field-label">Program</span><span>:</span><span class="field-value" id="pm02program"></span></div>
+            </div>
+            <div>
+              <div class="field-row"><span class="field-label">Kelas</span><span>:</span><span class="field-value" id="pm02kumpulan"></span></div>
+              <div class="field-row"><span class="field-label">Semester / Sesi</span><span>:</span><span class="field-value">Semester 2, Sesi 2026/2027</span></div>
+              <div class="field-row"><span class="field-label">Jabatan</span><span>:</span><span class="field-value">Perdagangan</span></div>
+              <div class="field-row"><span class="field-label">No. Tel. Pelajar</span><span>:</span><span class="field-value">___________________</span></div>
+            </div>
+          </div>
+
+          <div class="borang-section-title">BAHAGIAN B: MAKLUMAT PENASIHAT AKADEMIK</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:12px;">
+            <div>
+              <div class="field-row"><span class="field-label">Nama Penasihat</span><span>:</span><span class="field-value">___________________</span></div>
+              <div class="field-row"><span class="field-label">No. Staf</span><span>:</span><span class="field-value">___________________</span></div>
+              <div class="field-row"><span class="field-label">Jawatan</span><span>:</span><span class="field-value">___________________</span></div>
+            </div>
+            <div>
+              <div class="field-row"><span class="field-label">No. Tel. Pejabat</span><span>:</span><span class="field-value">___________________</span></div>
+              <div class="field-row"><span class="field-label">E-mel</span><span>:</span><span class="field-value">___________________</span></div>
+              <div class="field-row"><span class="field-label">Bilik</span><span>:</span><span class="field-value">___________________</span></div>
+            </div>
+          </div>
+
+          <div class="borang-section-title">BAHAGIAN C: SENARAI KURSUS DI BAWAH NASIHAT</div>
+          <table class="kursus-table">
+            <thead>
+              <tr><th>Bil</th><th>Kod Kursus</th><th>Nama Kursus</th><th>Kredit</th><th>Pensyarah</th><th>Status Perjumpaan</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>DPB10033</td><td style="text-align:left;">BUSINESS ACCOUNTING</td><td>3.0</td><td style="text-align:left;">Pn. Emy Rozana binti Mohammad</td><td><span class="badge badge-success">✓ Didaftarkan</span></td></tr>
+              <tr><td>2</td><td>DPB10053</td><td style="text-align:left;">MICROECONOMICS</td><td>3.0</td><td style="text-align:left;">Pn. Latifah binti Samsuddin / Dr. Burhan</td><td><span class="badge badge-success">✓ Didaftarkan</span></td></tr>
+              <tr><td>3</td><td>DPD10033</td><td style="text-align:left;">FIQH MUALAMAT</td><td>3.0</td><td style="text-align:left;">Ust. Mohammad Najwa bin Mohamed Hasbullah</td><td><span class="badge badge-success">✓ Didaftarkan</span></td></tr>
+              <tr><td>4</td><td>DPD10053</td><td style="text-align:left;">ISLAMIC THEOLOGY</td><td>3.0</td><td style="text-align:left;">Ust. Mohd Zohdi bin Said</td><td><span class="badge badge-success">✓ Didaftarkan</span></td></tr>
+              <tr><td>5</td><td>DUE30182</td><td style="text-align:left;">PROFESSIONAL WORKPLACE ENGLISH</td><td>2.0</td><td style="text-align:left;">Mr. Nara / Mr. Joehari</td><td><span class="badge badge-success">✓ Didaftarkan</span></td></tr>
+              <tr><td>6</td><td>MPU21082</td><td style="text-align:left;">PERLEMBAGAAN DAN MASYARAKAT BERINTEGRITI</td><td>2.0</td><td style="text-align:left;">En. Noorhisham</td><td><span class="badge badge-success">✓ Didaftarkan</span></td></tr>
+              <tr><td>7</td><td>MPU24411</td><td style="text-align:left;">RELASIS 1 (SUKAN/KELAB/UNIT BERUNIFORM)</td><td>1.0</td><td style="text-align:left;">Pensy. Ko K</td><td><span class="badge badge-success">✓ Didaftarkan</span></td></tr>
+              <tr style="font-weight:700; background:#e8f5e9;">
+                <td colspan="3" style="text-align:right;">JUMLAH KREDIT</td>
+                <td colspan="3" style="text-align:left;">17.0 Kredit</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="borang-section-title">BAHAGIAN D: JADUAL WAKTU KELAS — SESI 2 2026/2027</div>
+          <div style="overflow-x:auto;">
+          <table class="schedule-table" style="font-size:10px;">
+            <thead>
+              <tr>
+                <th style="width:70px;">HARI</th>
+                <th>8:00–9:00</th><th>9:00–10:00</th><th>10:00–11:00</th>
+                <th>11:00–12:00</th><th>12:00–1:00</th><th>1:00–2:00</th>
+                <th>2:00–3:00</th><th>3:00–4:00</th><th>4:00–5:00</th><th>5:00–6:00</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-weight:700; background:#e8f0fe;">ISNIN</td>
+                <td></td><td></td><td></td>
+                <td><div class="sched-slot c4">DPD10053(L)<br>UST ZOHDI<br>BKM13</div></td>
+                <td><div class="sched-slot c4">DPD10053(P)<br>UST ZOHDI<br>BKM13</div></td>
+                <td></td>
+                <td><div class="sched-slot c2">DPB10053(L)<br>PN LATIFAH<br>BKP3</div></td>
+                <td><div class="sched-slot c2">DPB10053(L)<br>PN LATIFAH<br>BKP3</div></td>
+                <td></td><td></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; background:#e8f0fe;">SELASA</td>
+                <td><div class="sched-slot c5">MPU21082(L)<br>EN NOORHISHAM<br>B_SEMINAR</div></td>
+                <td><div class="sched-slot c5">MPU21082(TU)<br>EN NOORHISHAM<br>B_SEMINAR</div></td>
+                <td><div class="sched-slot c5">MPU21082(TU)<br>EN NOORHISHAM<br>B_SEMINAR</div></td>
+                <td><div class="sched-slot c3">DPD10033(L)<br>UST NAJWA<br>BPK18</div></td>
+                <td><div class="sched-slot c3">DPD10033(L)<br>UST NAJWA<br>BPK18</div></td>
+                <td></td><td></td>
+                <td><div class="sched-slot c1">DPB10033(L)<br>PN EMY<br>BKL</div></td>
+                <td><div class="sched-slot c1">DPB10033(L)<br>PN EMY<br>BKL</div></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; background:#e8f0fe;">RABU</td>
+                <td><div class="sched-slot c4">DPD10053(L)<br>UST ZOHDI<br>BKP18</div></td>
+                <td><div class="sched-slot c4">DPD10053(P)<br>UST ZOHDI<br>BKP18</div></td>
+                <td><div class="sched-slot c6">DUE30182(L)<br>MR NARA/MR JOEHARI<br>LAB3</div></td>
+                <td><div class="sched-slot c6">DUE30182(TU)<br>MR NARA/MR JOEHARI<br>LAB3</div></td>
+                <td><div class="sched-slot c6">DUE30182(TU)<br>MR NARA/MR JOEHARI<br>LAB3</div></td>
+                <td><div class="sched-slot c8">PA(L)<br>PN HASANAH<br>BKP</div></td>
+                <td></td><td></td><td></td><td></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; background:#e8f0fe;">KHAMIS</td>
+                <td><div class="sched-slot c2">DPB10053(P)<br>PN LATIFAH<br>BKP2</div></td>
+                <td><div class="sched-slot c2">DPB10053(P)<br>DR BURHAN<br>BKP2</div></td>
+                <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; background:#e8f0fe;">JUMAAT</td>
+                <td><div class="sched-slot c3">DPD10033(P)<br>UST NAJWA<br>BKP6</div></td>
+                <td><div class="sched-slot c3">DPD10033(P)<br>UST NAJWA<br>BKP6</div></td>
+                <td><div class="sched-slot c1">DPB10033(TU)<br>PN EMY<br>BKP22</div></td>
+                <td><div class="sched-slot c1">DPB10033(TU)<br>PN EMY<br>BKP22</div></td>
+                <td></td><td></td>
+                <td><div class="sched-slot c7" style="font-size:9px;">MPU24411(P)<br>PENSY.KO K<br>B-K<br>(2:45–3:45)</div></td>
+                <td><div class="sched-slot c7" style="font-size:9px;">MPU24411(P)<br>PENSY.KO K<br>B-K<br>(3:45–4:45)</div></td>
+                <td></td><td></td>
+              </tr>
+            </tbody>
+          </table>
+          </div>
+          <div style="font-size:10px; color:var(--muted); margin-top:4px;">L = Kuliah &nbsp;|&nbsp; P = Praktikal &nbsp;|&nbsp; TU = Tutorial</div>
+
+          <div class="borang-section-title">BAHAGIAN E: REKOD PERJUMPAAN PENASIHAT AKADEMIK</div>
+          <table class="kursus-table">
+            <thead>
+              <tr><th>Bil</th><th>Tarikh Perjumpaan</th><th>Masa</th><th>Perkara Dibincangkan</th><th>Tandatangan Penasihat</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>___________</td><td>___________</td><td style="text-align:left;">___________________________________</td><td></td></tr>
+              <tr><td>2</td><td>___________</td><td>___________</td><td style="text-align:left;">___________________________________</td><td></td></tr>
+              <tr><td>3</td><td>___________</td><td>___________</td><td style="text-align:left;">___________________________________</td><td></td></tr>
+            </tbody>
+          </table>
+
+          <div class="borang-section-title">BAHAGIAN F: PENGESAHAN</div>
+          <div class="sign-row">
+            <div class="sign-box">
+              <div style="height:50px;"></div>
+              <div class="sign-line">
+                <div style="font-weight:700;" id="pm02signNama"></div>
+                <div>Tandatangan Pelajar</div>
+                <div>Tarikh: ___________________</div>
+              </div>
+            </div>
+            <div class="sign-box">
+              <div style="height:50px;"></div>
+              <div class="sign-line">
+                <div style="font-weight:700;">PENASIHAT AKADEMIK</div>
+                <div>Tandatangan / Cop Rasmi</div>
+                <div>Tarikh: ___________________</div>
+              </div>
+            </div>
+            <div class="sign-box">
+              <div style="height:50px;"></div>
+              <div class="sign-line">
+                <div style="font-weight:700;">KETUA JABATAN PERDAGANGAN</div>
+                <div>Tandatangan / Cop Rasmi</div>
+                <div>Tarikh: ___________________</div>
+              </div>
+            </div>
+          </div>
+          <div style="font-size:11px; color:var(--muted); margin-top:14px; border-top:1px solid var(--border); padding-top:8px;">
+            <strong>ARAHAN:</strong> Borang ini perlu dikemukakan ke Pejabat Akademik Jabatan Perdagangan pada minggu pertama semester bermula. Pelajar wajib menemui Penasihat Akademik sekurang-kurangnya <strong>3 kali</strong> dalam satu semester.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= BORANG PM03 — GUGUR KURSUS ======= -->
+    <div id="page-pm03" class="page">
+      <div class="action-bar no-print">
+        <button class="btn btn-danger" onclick="downloadBorang('pm03')">⬇️ Muat Turun PM03</button>
+        <button class="btn btn-secondary" onclick="printBorang('pm03')">🖨️ Cetak Borang PM03</button>
+        <span style="color:var(--muted); font-size:12px;">* Borang Gugur Kursus (Drop)</span>
+      </div>
+      <div class="borang-wrapper" id="borang-pm03">
+        <div class="borang-header" style="background:#8b0000;">
+          <div class="borang-logo-circle">
+            <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="40" cy="40" r="38" fill="#003580"/>
+              <text x="40" y="45" text-anchor="middle" fill="#c8a000" font-size="18" font-weight="bold" font-family="Arial">PSP</text>
+            </svg>
+          </div>
+          <div class="borang-header-text">
+            <h2>POLITEKNIK SEBERANG PERAI</h2>
+            <p>Jalan Permatang Pauh, 13500 Permatang Pauh, Pulau Pinang</p>
+            <p>Tel: 04-537 8000 | Faks: 04-537 8100 | www.psp.edu.my</p>
+            <p>Jabatan Perdagangan | Unit Hal Ehwal Akademik</p>
+          </div>
+        </div>
+        <div class="borang-title-bar" style="background:#dc3545; color:white;">BORANG PM03 — PERMOHONAN GUGUR KURSUS (DROP)</div>
+        <div class="borang-no">No. Borang: PM03-<span id="pm03ref"></span> &nbsp;|&nbsp; Tarikh: <span id="pm03date"></span></div>
+        <div class="borang-body">
+          <div class="alert alert-warning" style="font-size:12px; margin-bottom:12px;">
+            ⚠️ <strong>PERINGATAN:</strong> Tarikh akhir gugur kursus: <strong>31 Januari 2027</strong>. Pelajar yang menggugur kursus akan mengekalkan rekod kursus tersebut dalam transkrip dengan gred <strong>W (Withdrawn)</strong>.
+          </div>
+          <div class="borang-section-title">BAHAGIAN A: MAKLUMAT PELAJAR</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+            <div>
+              <div class="field-row"><span class="field-label">No. Matrik</span><span>:</span><span class="field-value" id="pm03matric"></span></div>
+              <div class="field-row"><span class="field-label">Nama Penuh</span><span>:</span><span class="field-value" id="pm03nama"></span></div>
+              <div class="field-row"><span class="field-label">No. K/P</span><span>:</span><span class="field-value">___________________</span></div>
+              <div class="field-row"><span class="field-label">Program</span><span>:</span><span class="field-value" id="pm03program"></span></div>
+            </div>
+            <div>
+              <div class="field-row"><span class="field-label">Kelas</span><span>:</span><span class="field-value" id="pm03kumpulan"></span></div>
+              <div class="field-row"><span class="field-label">Semester / Sesi</span><span>:</span><span class="field-value">Semester 2, Sesi 2026/2027</span></div>
+              <div class="field-row"><span class="field-label">Jabatan</span><span>:</span><span class="field-value">Perdagangan</span></div>
+              <div class="field-row"><span class="field-label">CGPA Semasa</span><span>:</span><span class="field-value">___________</span></div>
+            </div>
+          </div>
+
+          <div class="borang-section-title">BAHAGIAN B: KURSUS YANG DIPOHON GUGUR</div>
+          <table class="kursus-table">
+            <thead>
+              <tr><th>Bil</th><th>Kod Kursus</th><th>Nama Kursus</th><th>Kredit</th><th>Sebab Gugur</th><th>Kesan ke atas Kredit</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td><td>___________</td>
+                <td style="text-align:left;">___________________________________</td>
+                <td>_____</td>
+                <td style="text-align:left;">
+                  ☐ Beban kredit terlalu banyak<br>
+                  ☐ Masalah kesihatan<br>
+                  ☐ Pertindihan jadual<br>
+                  ☐ Lain-lain: ___________
+                </td>
+                <td>_____ → _____ kredit</td>
+              </tr>
+              <tr>
+                <td>2</td><td>___________</td>
+                <td style="text-align:left;">___________________________________</td>
+                <td>_____</td>
+                <td style="text-align:left;">
+                  ☐ Beban kredit terlalu banyak<br>
+                  ☐ Masalah kesihatan<br>
+                  ☐ Pertindihan jadual<br>
+                  ☐ Lain-lain: ___________
+                </td>
+                <td>_____ → _____ kredit</td>
+              </tr>
+              <tr style="font-weight:700; background:#fde8e8;">
+                <td colspan="3" style="text-align:right;">KREDIT SEBELUM GUGUR</td>
+                <td colspan="3" style="text-align:left; border-bottom:1px solid #ccc;">___________ Kredit</td>
+              </tr>
+              <tr style="font-weight:700; background:#fde8e8;">
+                <td colspan="3" style="text-align:right;">KREDIT SELEPAS GUGUR</td>
+                <td colspan="3" style="text-align:left;">___________ Kredit</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="borang-section-title">BAHAGIAN C: JADUAL WAKTU SELEPAS GUGUR</div>
+          <div style="overflow-x:auto;">
+          <table class="schedule-table" style="font-size:10px;">
+            <thead>
+              <tr>
+                <th style="width:70px;">HARI</th>
+                <th>8:00–9:00</th><th>9:00–10:00</th><th>10:00–11:00</th>
+                <th>11:00–12:00</th><th>12:00–1:00</th><th>1:00–2:00</th>
+                <th>2:00–3:00</th><th>3:00–4:00</th><th>4:00–5:00</th><th>5:00–6:00</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-weight:700; background:#e8f0fe;">ISNIN</td>
+                <td></td><td></td><td></td>
+                <td><div class="sched-slot c4">DPD10053(L)<br>UST ZOHDI<br>BKM13</div></td>
+                <td><div class="sched-slot c4">DPD10053(P)<br>UST ZOHDI<br>BKM13</div></td>
+                <td></td>
+                <td><div class="sched-slot c2">DPB10053(L)<br>PN LATIFAH<br>BKP3</div></td>
+                <td><div class="sched-slot c2">DPB10053(L)<br>PN LATIFAH<br>BKP3</div></td>
+                <td></td><td></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; background:#e8f0fe;">SELASA</td>
+                <td><div class="sched-slot c5">MPU21082(L)<br>EN NOORHISHAM<br>B_SEMINAR</div></td>
+                <td><div class="sched-slot c5">MPU21082(TU)<br>EN NOORHISHAM<br>B_SEMINAR</div></td>
+                <td><div class="sched-slot c5">MPU21082(TU)<br>EN NOORHISHAM<br>B_SEMINAR</div></td>
+                <td><div class="sched-slot c3">DPD10033(L)<br>UST NAJWA<br>BPK18</div></td>
+                <td><div class="sched-slot c3">DPD10033(L)<br>UST NAJWA<br>BPK18</div></td>
+                <td></td><td></td>
+                <td><div class="sched-slot c1">DPB10033(L)<br>PN EMY<br>BKL</div></td>
+                <td><div class="sched-slot c1">DPB10033(L)<br>PN EMY<br>BKL</div></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; background:#e8f0fe;">RABU</td>
+                <td><div class="sched-slot c4">DPD10053(L)<br>UST ZOHDI<br>BKP18</div></td>
+                <td><div class="sched-slot c4">DPD10053(P)<br>UST ZOHDI<br>BKP18</div></td>
+                <td style="background:#fde8e8;"><div style="font-size:9px; color:#cc0000; font-weight:700;">KURSUS GUGUR<br>(slot kosong)</div></td>
+                <td style="background:#fde8e8;"><div style="font-size:9px; color:#cc0000; font-weight:700;">KURSUS GUGUR<br>(slot kosong)</div></td>
+                <td style="background:#fde8e8;"><div style="font-size:9px; color:#cc0000; font-weight:700;">KURSUS GUGUR<br>(slot kosong)</div></td>
+                <td><div class="sched-slot c8">PA(L)<br>PN HASANAH<br>BKP</div></td>
+                <td></td><td></td><td></td><td></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; background:#e8f0fe;">KHAMIS</td>
+                <td><div class="sched-slot c2">DPB10053(P)<br>PN LATIFAH<br>BKP2</div></td>
+                <td><div class="sched-slot c2">DPB10053(P)<br>DR BURHAN<br>BKP2</div></td>
+                <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; background:#e8f0fe;">JUMAAT</td>
+                <td><div class="sched-slot c3">DPD10033(P)<br>UST NAJWA<br>BKP6</div></td>
+                <td><div class="sched-slot c3">DPD10033(P)<br>UST NAJWA<br>BKP6</div></td>
+                <td><div class="sched-slot c1">DPB10033(TU)<br>PN EMY<br>BKP22</div></td>
+                <td><div class="sched-slot c1">DPB10033(TU)<br>PN EMY<br>BKP22</div></td>
+                <td></td><td></td>
+                <td><div class="sched-slot c7" style="font-size:9px;">MPU24411(P)<br>PENSY.KO K<br>B-K<br>(2:45–3:45)</div></td>
+                <td><div class="sched-slot c7" style="font-size:9px;">MPU24411(P)<br>PENSY.KO K<br>B-K<br>(3:45–4:45)</div></td>
+                <td></td><td></td>
+              </tr>
+            </tbody>
+          </table>
+          </div>
+          <div style="font-size:10px; color:var(--muted); margin-top:4px;">
+            L = Kuliah &nbsp;|&nbsp; P = Praktikal &nbsp;|&nbsp; TU = Tutorial &nbsp;|&nbsp;
+            <span style="color:#cc0000; font-weight:700;">Slot merah = kursus yang akan digugurkan</span>
+          </div>
+
+          <div class="borang-section-title">BAHAGIAN D: PERAKUAN & KELULUSAN</div>
+          <div style="font-size:12px; margin-bottom:14px;">
+            Saya dengan ini memohon untuk menggugurkan kursus seperti yang dinyatakan di atas. Saya memahami implikasi gugur kursus terhadap transkrip dan pengijazahan saya.
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; font-size:12px; margin-bottom:16px; padding:10px; background:#fff9f9; border:1px solid #fbb; border-radius:6px;">
+            <div>
+              <strong>Tarikh Permohonan:</strong> <span id="pm03tgkhani"></span><br>
+              <strong>Tarikh Akhir Gugur:</strong> 31 Januari 2027
+            </div>
+            <div>
+              <strong>Status:</strong> <span class="badge badge-warning">Dalam Proses</span><br>
+              <strong>Nota:</strong> Kursus yang digugur akan direkodkan sebagai Gred <strong>W</strong>
+            </div>
+          </div>
+          <div class="sign-row">
+            <div class="sign-box">
+              <div style="height:50px;"></div>
+              <div class="sign-line">
+                <div style="font-weight:700;" id="pm03signNama"></div>
+                <div>Tandatangan Pelajar</div>
+                <div>Tarikh: ___________________</div>
+              </div>
+            </div>
+            <div class="sign-box">
+              <div style="height:50px;"></div>
+              <div class="sign-line">
+                <div style="font-weight:700;">PENASIHAT AKADEMIK</div>
+                <div>☐ Sokong &nbsp; ☐ Tidak Sokong</div>
+                <div>Tarikh: ___________________</div>
+              </div>
+            </div>
+            <div class="sign-box">
+              <div style="height:50px;"></div>
+              <div class="sign-line">
+                <div style="font-weight:700;">KETUA JABATAN PERDAGANGAN</div>
+                <div>☐ Lulus &nbsp; ☐ Tidak Lulus</div>
+                <div>Tarikh: ___________________</div>
+              </div>
+            </div>
+          </div>
+          <div style="font-size:11px; color:var(--muted); margin-top:14px; border-top:1px solid var(--border); padding-top:8px;">
+            <strong>CATATAN:</strong> Borang ini perlu diserahkan ke Pejabat Akademik Jabatan Perdagangan <strong>sebelum tarikh akhir gugur</strong>. Borang yang diterima selepas tarikh akhir tidak akan diproses. Sila simpan salinan untuk rekod peribadi.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= JADUAL WAKTU PENUH ======= -->
+    <div id="page-jadual" class="page">
+      <div class="card">
+        <div class="card-title">🗓️ Jadual Waktu Kelas — Sesi 2, 2026/2027 <span class="semester-badge" id="jadualKelas">DIF1A</span></div>
+        <div class="penyelaras-bar">
+          📋 Program: <strong id="jadualProgram">-</strong> &nbsp;|&nbsp;
+          Kelas: <strong id="jadualKumpulan">-</strong> &nbsp;|&nbsp;
+          Tarikh Kuatkuasa: <strong>23 November 2026</strong> &nbsp;|&nbsp;
+          Penyelaras: <strong>Mariati binti Baharun</strong> &nbsp;|&nbsp;
+          Pengarah: <strong>Dr. Mohd Burhan bin Yusof</strong>
+        </div>
+
+        <div style="overflow-x:auto;">
+        <table class="schedule-table" style="min-width:900px; font-size:10.5px;">
+          <thead>
+            <tr>
+              <th style="width:75px;">HARI</th>
+              <th style="min-width:90px;">8:00 – 9:00</th>
+              <th style="min-width:90px;">9:00 – 10:00</th>
+              <th style="min-width:90px;">10:00 – 11:00</th>
+              <th style="min-width:90px;">11:00 – 12:00</th>
+              <th style="min-width:90px;">12:00 – 1:00</th>
+              <th style="min-width:90px;">1:00 – 2:00</th>
+              <th style="min-width:90px;">2:00 – 3:00</th>
+              <th style="min-width:90px;">3:00 – 4:00</th>
+              <th style="min-width:90px;">4:00 – 5:00</th>
+              <th style="min-width:90px;">5:00 – 6:00</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-weight:800; background:#dbeafe; color:#1e40af; text-align:center;">ISNIN</td>
+              <td style="background:#fafafa;"></td>
+              <td style="background:#fafafa;"></td>
+              <td style="background:#fafafa;"></td>
+              <td><div class="sched-slot c4">DPD10053(L)<br>UST ZOHDI<br>📍 BKM13</div></td>
+              <td><div class="sched-slot c4">DPD10053(P)<br>UST ZOHDI<br>📍 BKM13</div></td>
+              <td style="background:#fafafa;"></td>
+              <td><div class="sched-slot c2">DPB10053(L)<br>PN LATIFAH / DR BURHAN<br>📍 BKP3</div></td>
+              <td><div class="sched-slot c2">DPB10053(L)<br>PN LATIFAH / DR BURHAN<br>📍 BKP3</div></td>
+              <td style="background:#fafafa;"></td>
+              <td style="background:#fafafa;"></td>
+            </tr>
+            <tr>
+              <td style="font-weight:800; background:#dbeafe; color:#1e40af; text-align:center;">SELASA</td>
+              <td><div class="sched-slot c5">MPU21082(L)<br>EN NOORHISHAM<br>📍 B_SEMINAR</div></td>
+              <td><div class="sched-slot c5">MPU21082(TU)<br>EN NOORHISHAM<br>📍 B_SEMINAR</div></td>
+              <td><div class="sched-slot c5">MPU21082(TU)<br>EN NOORHISHAM<br>📍 B_SEMINAR</div></td>
+              <td><div class="sched-slot c3">DPD10033(L)<br>UST NAJWA<br>📍 BPK18</div></td>
+              <td><div class="sched-slot c3">DPD10033(L)<br>UST NAJWA<br>📍 BPK18</div></td>
+              <td style="background:#fafafa;"></td>
+              <td style="background:#fafafa;"></td>
+              <td><div class="sched-slot c1">DPB10033(L)<br>PN EMY<br>📍 BKL</div></td>
+              <td><div class="sched-slot c1">DPB10033(L)<br>PN EMY<br>📍 BKL</div></td>
+              <td style="background:#fafafa;"></td>
+            </tr>
+            <tr>
+              <td style="font-weight:800; background:#dbeafe; color:#1e40af; text-align:center;">RABU</td>
+              <td><div class="sched-slot c4">DPD10053(L)<br>UST ZOHDI<br>📍 BKP18</div></td>
+              <td><div class="sched-slot c4">DPD10053(P)<br>UST ZOHDI<br>📍 BKP18</div></td>
+              <td><div class="sched-slot c6">DUE30182(L)<br>MR NARA / MR JOEHARI<br>📍 LAB3</div></td>
+              <td><div class="sched-slot c6">DUE30182(TU)<br>MR NARA / MR JOEHARI<br>📍 LAB3</div></td>
+              <td><div class="sched-slot c6">DUE30182(TU)<br>MR NARA / MR JOEHARI<br>📍 LAB3</div></td>
+              <td><div class="sched-slot c8">PA(L)<br>PN HASANAH<br>📍 BKP</div></td>
+              <td style="background:#fafafa;"></td>
+              <td style="background:#fafafa;"></td>
+              <td style="background:#fafafa;"></td>
+              <td style="background:#fafafa;"></td>
+            </tr>
+            <tr>
+              <td style="font-weight:800; background:#dbeafe; color:#1e40af; text-align:center;">KHAMIS</td>
+              <td><div class="sched-slot c2">DPB10053(P)<br>PN LATIFAH / DR BURHAN<br>📍 BKP2</div></td>
+              <td><div class="sched-slot c2">DPB10053(P)<br>DR BURHAN / PN LATIFAH<br>📍 BKP2</div></td>
+              <td style="background:#fafafa;"></td>
+              <td style="background:#fafafa;"></td>
+              <td style="background:#fafafa;"></td>
+              <td style="background:#fafafa;"></td>
+              <td style="background:#fafafa;"></td>
+              <td style="background:#fafafa;"></td>
+              <td style="background:#fafafa;"></td>
+              <td style="background:#fafafa;"></td>
+            </tr>
+            <tr>
+              <td style="font-weight:800; background:#dbeafe; color:#1e40af; text-align:center;">JUMAAT</td>
+              <td><div class="sched-slot c3">DPD10033(P)<br>UST NAJWA<br>📍 BKP6</div></td>
+              <td><div class="sched-slot c3">DPD10033(P)<br>UST NAJWA<br>📍 BKP6</div></td>
+              <td><div class="sched-slot c1">DPB10033(TU)<br>PN EMY<br>📍 BKP22</div></td>
+              <td><div class="sched-slot c1">DPB10033(TU)<br>PN EMY<br>📍 BKP22</div></td>
+              <td style="background:#fafafa;"></td>
+              <td style="background:#fafafa;"></td>
+              <td><div class="sched-slot c7">MPU24411(P)<br>PENSY.KO K<br>📍 B-K<br><small>(2:45–3:45)</small></div></td>
+              <td><div class="sched-slot c7">MPU24411(P)<br>PENSY.KO K<br>📍 B-K<br><small>(3:45–4:45)</small></div></td>
+              <td style="background:#fafafa;"></td>
+              <td style="background:#fafafa;"></td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+
+        <!-- Legend -->
+        <div style="margin-top:20px; display:grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap:10px;">
+          <div style="background:#bbdefb; border-radius:6px; padding:10px; font-size:12px; border-left:4px solid #0d47a1;">
+            <strong>DPB10033</strong> — BUSINESS ACCOUNTING<br>
+            <span style="color:#555;">3.0 kredit | Pn. Emy Rozana binti Mohammad | BKL / BKP22</span>
+          </div>
+          <div style="background:#c8e6c9; border-radius:6px; padding:10px; font-size:12px; border-left:4px solid #1b5e20;">
+            <strong>DPB10053</strong> — MICROECONOMICS<br>
+            <span style="color:#555;">3.0 kredit | Pn. Latifah binti Samsuddin / Dr. Burhan | BKP3 / BKP2</span>
+          </div>
+          <div style="background:#fff9c4; border-radius:6px; padding:10px; font-size:12px; border-left:4px solid #7a5500;">
+            <strong>DPD10033</strong> — FIQH MUALAMAT<br>
+            <span style="color:#555;">3.0 kredit | Ust. Mohammad Najwa bin Mohamed Hasbullah | BPK18 / BKP6</span>
+          </div>
+          <div style="background:#f8bbd0; border-radius:6px; padding:10px; font-size:12px; border-left:4px solid #880e4f;">
+            <strong>DPD10053</strong> — ISLAMIC THEOLOGY<br>
+            <span style="color:#555;">3.0 kredit | Ust. Mohd Zohdi bin Said | BKM13 / BKP18</span>
+          </div>
+          <div style="background:#ffe0b2; border-radius:6px; padding:10px; font-size:12px; border-left:4px solid #bf360c;">
+            <strong>DUE30182</strong> — PROFESSIONAL WORKPLACE ENGLISH<br>
+            <span style="color:#555;">2.0 kredit | Mr. Nara / Mr. Joehari | LAB3</span>
+          </div>
+          <div style="background:#e1bee7; border-radius:6px; padding:10px; font-size:12px; border-left:4px solid #4a148c;">
+            <strong>MPU21082</strong> — PERLEMBAGAAN DAN MASYARAKAT BERINTEGRITI<br>
+            <span style="color:#555;">2.0 kredit | En. Noorhisham | B_SEMINAR</span>
+          </div>
+          <div style="background:#b2dfdb; border-radius:6px; padding:10px; font-size:12px; border-left:4px solid #004d40;">
+            <strong>MPU24411</strong> — RELASIS 1 (SUKAN/KELAB/UNIT BERUNIFORM)<br>
+            <span style="color:#555;">1.0 kredit | Pensy. Ko K | B-K (Jumaat 2:45–4:45)</span>
+          </div>
+          <div style="background:#dcedc8; border-radius:6px; padding:10px; font-size:12px; border-left:4px solid #33691e;">
+            <strong>PA</strong> — PENASIHATAN AKADEMIK<br>
+            <span style="color:#555;">0.0 kredit | Pn. Hasanah | BKP (Rabu 1:00–2:00)</span>
+          </div>
+        </div>
+        <div style="margin-top:12px; font-size:11px; color:var(--muted); background:#f8f9fa; padding:10px; border-radius:6px;">
+          <strong>L</strong> = Kuliah &nbsp;|&nbsp; <strong>P</strong> = Praktikal &nbsp;|&nbsp; <strong>TU</strong> = Tutorial &nbsp;|&nbsp;
+          <strong>Jumlah Kredit:</strong> 17.0 &nbsp;|&nbsp;
+          <strong>Disahkan oleh:</strong> Dr. Mohd Burhan bin Yusof, 19 Nov 2026
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end content-wrap -->
+</div><!-- end mainApp -->
+
+<script>
+  // ===== DATA PELAJAR =====
+  const students = {
+    "10DIF26F1001": {
+      nama: "AHMAD HAFIZI BIN MOHD ZAIN",
+      program: "Diploma in Islamic Finance (DIF)",
+      kumpulan: "DIF1A",
+      semester: "Sem 2",
+      sesi: "2026/2027",
+    },
+    "10DIF26F1002": {
+      nama: "NUR AISYAH BINTI RAZALI",
+      program: "Diploma in Islamic Finance (DIF)",
+      kumpulan: "DIF1A",
+      semester: "Sem 2",
+      sesi: "2026/2027",
+    },
+    "10DIF26F2001": {
+      nama: "MUHAMMAD HAZIQ BIN ZULKIFLI",
+      program: "Diploma in Islamic Finance (DIF)",
+      kumpulan: "DIF1A",
+      semester: "Sem 2",
+      sesi: "2026/2027",
+    },
+    "10DIF26A1001": {
+      nama: "SITI HAJAR BINTI AHMAD",
+      program: "Diploma in Islamic Finance (DIF)",
+      kumpulan: "DIF1A",
+      semester: "Sem 2",
+      sesi: "2026/2027",
+    }
+  };
+
+  const kursusData = [
+    { kod: "DPB10033", nama: "BUSINESS ACCOUNTING",                          kredit: 3.0, pensyarah: "Pn. Emy Rozana binti Mohammad",             status: "Aktif" },
+    { kod: "DPB10053", nama: "MICROECONOMICS",                                kredit: 3.0, pensyarah: "Pn. Latifah binti Samsuddin / Dr. Burhan",  status: "Aktif" },
+    { kod: "DPD10033", nama: "FIQH MUALAMAT",                                 kredit: 3.0, pensyarah: "Ust. Mohammad Najwa bin Mohamed Hasbullah",  status: "Aktif" },
+    { kod: "DPD10053", nama: "ISLAMIC THEOLOGY",                              kredit: 3.0, pensyarah: "Ust. Mohd Zohdi bin Said",                   status: "Aktif" },
+    { kod: "DUE30182", nama: "PROFESSIONAL WORKPLACE ENGLISH",                kredit: 2.0, pensyarah: "Mr. Nara / Mr. Joehari",                      status: "Aktif" },
+    { kod: "MPU21082", nama: "PERLEMBAGAAN DAN MASYARAKAT BERINTEGRITI",      kredit: 2.0, pensyarah: "En. Noorhisham",                              status: "Aktif" },
+    { kod: "MPU24411", nama: "RELASIS 1 (SUKAN/KELAB/UNIT BERUNIFORM)",       kredit: 1.0, pensyarah: "Pensy. Ko K",                                 status: "Aktif" },
+    { kod: "PA",       nama: "PENASIHATAN AKADEMIK",                          kredit: 0.0, pensyarah: "Pn. Hasanah",                                 status: "Aktif" }
+  ];
+
+  let currentStudent = null;
+  let currentMatric = "";
+
+  function doLogin() {
+    const val = document.getElementById('matricInput').value.trim().toUpperCase();
+    const err = document.getElementById('loginError');
+    if (students[val]) {
+      currentMatric = val;
+      currentStudent = students[val];
+      err.style.display = 'none';
+      loadDashboard();
+    } else {
+      err.style.display = 'block';
+    }
+  }
+
+  function doLogout() {
+    document.getElementById('loginPage').style.display = 'flex';
+    document.getElementById('mainApp').style.display = 'none';
+    document.getElementById('matricInput').value = '';
+    currentStudent = null;
+    currentMatric = "";
+  }
+
+  function loadDashboard() {
+    const s = currentStudent;
+    const m = currentMatric;
+
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'block';
+
+    // Topbar
+    document.getElementById('topName').textContent = s.nama;
+    document.getElementById('topMatric').textContent = m;
+
+    // Dashboard
+    document.getElementById('infoMatric').textContent = m;
+    document.getElementById('infoNama').textContent = s.nama;
+    document.getElementById('infoProgram').textContent = s.program;
+    document.getElementById('infoKumpulan').textContent = s.kumpulan;
+    document.getElementById('statSemester').textContent = s.semester;
+
+    // Kursus table
+    let html = '';
+    kursusData.forEach((k, i) => {
+      html += `<tr><td>${i+1}</td><td><strong>${k.kod}</strong></td><td>${k.nama}</td><td>${k.kredit.toFixed(1)}</td><td>${k.pensyarah}</td><td><span class="badge badge-success">${k.status}</span></td></tr>`;
+    });
+    document.getElementById('kursusTable').innerHTML = html;
+
+    // Daftar form
+    document.getElementById('daftarMatric').value = m;
+    document.getElementById('daftarNama').value = s.nama;
+    document.getElementById('daftarProgram').value = s.program;
+
+    // Jadual
+    document.getElementById('jadualKumpulan').textContent = s.kumpulan;
+    document.getElementById('jadualProgram').textContent = s.program;
+    document.getElementById('jadualKelas').textContent = s.kumpulan;
+
+    // Tarikh
+    const today = new Date();
+    const tgkStr = today.toLocaleDateString('ms-MY', { day:'2-digit', month:'long', year:'numeric' });
+    const tgkShort = today.toLocaleDateString('ms-MY');
+    const refNum = m.replace(/\D/g,'').slice(-6).padStart(6,'0');
+
+    // PM01
+    document.getElementById('pm01matric').textContent = m;
+    document.getElementById('pm01nama').textContent = s.nama;
+    document.getElementById('pm01program').textContent = s.program;
+    document.getElementById('pm01kumpulan').textContent = s.kumpulan;
+    document.getElementById('pm01date').textContent = tgkStr;
+    document.getElementById('pm01ref').textContent = `2026-${refNum}`;
+    document.getElementById('pm01signNama').textContent = s.nama;
+
+    // PM02
+    document.getElementById('pm02matric').textContent = m;
+    document.getElementById('pm02nama').textContent = s.nama;
+    document.getElementById('pm02program').textContent = s.program;
+    document.getElementById('pm02kumpulan').textContent = s.kumpulan;
+    document.getElementById('pm02date').textContent = tgkStr;
+    document.getElementById('pm02ref').textContent = `2026-${refNum}`;
+    document.getElementById('pm02signNama').textContent = s.nama;
+
+    // PM03
+    document.getElementById('pm03matric').textContent = m;
+    document.getElementById('pm03nama').textContent = s.nama;
+    document.getElementById('pm03program').textContent = s.program;
+    document.getElementById('pm03kumpulan').textContent = s.kumpulan;
+    document.getElementById('pm03date').textContent = tgkStr;
+    document.getElementById('pm03ref').textContent = `2026-${refNum}`;
+    document.getElementById('pm03signNama').textContent = s.nama;
+    document.getElementById('pm03tgkhani').textContent = tgkShort;
+
+    showPage('dashboard');
+  }
+
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    const idx = ['dashboard','daftarKursus','repeatDrop','pm01','pm02','pm03','jadual'].indexOf(id);
+    if (idx >= 0) document.querySelectorAll('.nav-btn')[idx].classList.add('active');
+  }
+
+  function switchRepeatDrop(mode) {
+    document.getElementById('repeatSection').style.display = mode === 'repeat' ? 'block' : 'none';
+    document.getElementById('dropSection').style.display = mode === 'drop' ? 'block' : 'none';
+  }
+
+  function printBorang(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active', 'print-target'));
+    const pg = document.getElementById('page-' + id);
+    pg.classList.add('active', 'print-target');
+    window.print();
+    pg.classList.remove('print-target');
+  }
+
+  function downloadBorang(id) {
+    // Pastikan borang terisi dahulu
+    const pg = document.getElementById('page-' + id);
+    if (!pg) return;
+
+    // Dapatkan nama fail berdasarkan id borang
+    const names = {
+      'pm01': 'Borang_PM01_Permohonan_Kredit_Khas',
+      'pm02': 'Borang_PM02_Pendaftaran_Penasihat_Kursus',
+      'pm03': 'Borang_PM03_Gugur_Kursus'
+    };
+    const matric = currentMatric || 'PSP';
+    const filename = (names[id] || id) + '_' + matric + '.html';
+
+    // Ambil kandungan borang sahaja
+    const wrapper = document.getElementById('borang-' + id);
+    if (!wrapper) return;
+
+    // Bina HTML lengkap untuk muat turun
+    const style = document.querySelector('style').outerHTML;
+    const content = `<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${names[id] || id} | Politeknik Seberang Perai</title>
+${style}
+<style>
+  body { background: white !important; padding: 20px; }
+  @media print { body { padding: 0; } }
+</style>
+</head>
+<body>
+${wrapper.outerHTML}
+<div style="text-align:center; margin-top:30px; font-size:11px; color:#888; border-top:1px solid #ddd; padding-top:10px;">
+  Politeknik Seberang Perai | Jabatan Perdagangan | Dicetak pada: ${new Date().toLocaleDateString('ms-MY')}
+</div>
+<script>
+  // Auto print on load
+  // window.onload = function() { window.print(); };
+<\/script>
+</body>
+</html>`;
+
+    // Cipta blob dan pautan muat turun
+    const blob = new Blob([content], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    // Maklum balas kepada pengguna
+    setTimeout(() => {
+      alert('✅ Borang berjaya dimuat turun sebagai:\n' + filename + '\n\nBuka fail HTML tersebut dan tekan Ctrl+P untuk cetak.');
+    }, 300);
+  }
+
+  document.getElementById('matricInput').addEventListener('keyup', function() {
+    this.value = this.value.toUpperCase();
+  });
+</script>
+</body>
+</html>
